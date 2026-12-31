@@ -55,7 +55,7 @@ function harAc(v){DR.harA=v;$('har').hidden=!v;$('bHar').classList.toggle('b',v)
 const gurultu=(x,z,r)=>{if(PL.T.ruz)r*=.75;for(const k of kap)if(k.d!=='yok'){const d=hyp(k.x-x,k.z-z),m=r*(PL.T.huy?.includes('kulak')?1.45:1)*(P.gorunur(k.x,k.z,x,z)?1:.72);if(d<m)duydu(k,x,z,d/m)}};
 const adimAd=(b)=>b?.tur==='banyo'||b?.tur==='depo'||b?.tur==='asansor'?'ad_beton':b?.tur==='oda'&&b.tarz!==1?'ad_ahsap':'ad_hali';
 const adimS=(x,z,v,h=1,m=18,ben)=>{const b=PL.B[PL.bolge(x,z)];S.cal(adimAd(b)+(Math.random()*4|0),ben?{v,y:0,h}:{v,x,z,m,h,k:P.gorunur(O.x,O.z,x,z)?0:900});if(PL.T.su)S.hisirti(0,.28,v*.8,900,.6,ben?{}:{x,z,m})};
-const singir=(k)=>{for(let i=0;i<5;i++)S.nota(rs(2600,5200),i*.045+rs(0,.03),.16,.075,'triangle',{x:k.x,z:k.z,m:PL.T.ruz?13:19})};
+const singir=(k,g=1)=>{for(let i=0;i<(g>1?9:5);i++)S.nota(rs(2600,5200),i*.045+rs(0,.03),.16,.075*g,'triangle',{x:k.x,z:k.z,m:PL.T.ruz?13:19})};
 // ---------- Kapılar ----------
 const kapiSes=(k,ad,v=.8)=>S.cal(ad,{v,x:k.x,z:k.z,m:22});
 function kapiAc(k,ben){if(k.takoz||k.kilit||k.hedef>.1)return false;k.hedef=1.55;kapiSes(k,k.tur==='asansor'?'motor':Math.random()<.5?'kapi_ac':'kapi_ac2',ben?.5:.9);if(ben)gurultu(k.x,k.z,k.tur==='asansor'?3:4.5);return true}
@@ -137,8 +137,12 @@ function sinsi(k,dt,G2,ac){let v=0;const d=hyp(k.x-O.x,k.z-O.z),ko=mod==='gez'&&
   else{const b=PL.B[k.bn],r=P.yuru(k,...b.P(1.15,1.2),1.5,dt,G2,ac);v=r.m/dt;const od=k.od,bo=PL.bolge(O.x,O.z);if(r.var){if(b.kapi.hedef>.1){kapiKapa(b.kapi);S.cal('gicir',{v:.5,x:b.kapi.x,z:b.kapi.z,m:9,h:1.2})}k.yon+=aci(Math.atan2(b.kapi.x-k.x,b.kapi.z-k.z)-k.yon)*Math.min(1,dt*5)}
     if(mod==='gez'&&bo===b.id&&d<1.9)vur();else if(mod==='gez'&&bo===od.id){k.cik=(k.cik||0)+dt;if(k.cik>(hyp(O.x-od.kapi.x,O.z-od.kapi.z)<1.6?1.5:4.5)-zor())vur()}else if(bo!==od.id&&bo!==b.id&&(k.gt=(k.gt||0)+dt)>2.5||k.t>28){k.gt=0;yeniHedef(k)}}
   return v}
+// Oda kapısında önce anahtarları şıngırdar, kilit döner, sonra girer: saklanmaya vakit kalır
+function anahtarla(k,q,dt){if(q.denK!==k&&DR.t-(q.denT??-9)<.3)return false;if(DR.t-(q.denT??-9)>.6||q.denK!==k){q.den=0;q.ses=0}q.denT=DR.t;q.denK=k;q.den+=dt;const od=q.tur==='oda'||q.tur==='depo',sr=od?k.d==='av'?2.2:3:k.d==='av'?.8:.35;
+  if(od){while(q.ses<3&&q.den>q.ses*sr*.27){q.ses++;singir(k,2.4);DR.ses.push({x:q.x,z:q.z,t:.7,g:kis(1.2-hyp(q.x-O.x,q.z-O.z)/14,.2,1)})}if(q.ses===3&&q.den>sr*.8){q.ses=4;kapiSes(q,'kilit_ac',1);q.sal=.03;setTimeout(()=>q.sal=0,120)}}else if(!q.ses){q.ses=1;kapiSes(q,'kilitli',.8)}
+  if(q.den<sr)return false;q.den=q.ses=0;q.denT=-9;return true}
 function kapici(k,dt,no){const K=k.k;if(k.d==='yok'){if(DR.t>DR.uyan+no*40&&no<DR.n&&K.giyik&&(PL.bolge(O.x,O.z)!==PL.asansor.id||DR.t>DR.uyan+30+no*40))kapBasla(k);return}
-  k.t+=dt;k.hT=(k.hT||0)-dt;k.kay=(k.kay??9)+dt;let v=0,s={};const g=SINSI[k.d]?0:gorur(k);k.gz=g;if(k.d==='dev'&&(k.kz=(k.kz||0)+dt)>1){k.kz=0;const d=hyp(k.x-O.x,k.z-O.z);if(d<13&&Math.random()<.1+zor()*.15)koseyeGec(k)}const ac=q=>{if(q.takoz){k.bang=q;return}if(q.hedef<.1&&(q.den=(q.den||0)+dt)<(k.d==='av'?.8:.35)){if(!q.ses){q.ses=1;kapiSes(q,'kilitli',.8)}return}q.den=q.ses=0;kapiAc(q);if(q.tur==='oda'||q.tur==='depo')k.ardi=q};
+  k.t+=dt;k.hT=(k.hT||0)-dt;k.kay=(k.kay??9)+dt;let v=0,s={};const g=SINSI[k.d]?0:gorur(k);k.gz=g;if(k.d==='dev'&&(k.kz=(k.kz||0)+dt)>1){k.kz=0;const d=hyp(k.x-O.x,k.z-O.z);if(d<13&&Math.random()<.1+zor()*.15)koseyeGec(k)}const ac=q=>{if(q.takoz){k.bang=q;return}if(q.hedef<.1&&!anahtarla(k,q,dt))return;kapiAc(q);if(q.tur==='oda'||q.tur==='depo')k.ardi=q};
   if(g){k.sp=Math.min(1.2,(k.sp||0)+dt*g*(1.6+zor()));k.kay=0;k.ix=mod==='delik'?DR.del.x:O.x;k.iz=mod==='delik'?DR.del.z:O.z;if(k.sp>1&&k.d!=='av'&&k.d!=='ara'&&hyp(k.x-O.x,k.z-O.z)>5&&Math.random()<.5&&koseyeGec(k)){}else if(k.sp>1&&k.d!=='av'){k.d='av';k.t=0;k.don=.95;S.cal('horla',{v:1,x:k.x,z:k.z,m:30,h:.6});S.ugursuz(.22);if(!A.gor.av){A.gor.av=1;ayarSakla();bildir('kapi','Koş, gözden kaybol, saklan')}sars=Math.max(sars,.4)}}else k.sp=Math.max(0,(k.sp||0)-dt*.35);
   // Peşine takılan misafiri görürse
   for(const m of mis)if(m?.d==='takip'&&!m.sakli&&hyp(m.x-k.x,m.z-k.z)<.95&&P.gorunur(k.x,k.z,m.x,m.z))misYakala(m,k);
