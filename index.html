@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gece Anahtarı</title>
+<meta name="claude:search" content="Türkçe birinci şahıs 3D korku ve saklanma oyunu. On iki katlı eski bir otelde kilitli misafirleri bul, kilitlerini aç, asansöre götür. Çuval yüzlü Kapıcı’dan dolaba ve yatak altına saklan, kapılara takoz koy, şişe atıp şaşırt. Loş koridorlu, fener ışıklı; telefonda dokunarak oynanır.">
+<meta name="description" content="On iki kat, kilitli misafirler, bir kapıcı. Sabaha kadar herkesi çıkar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060505">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gece Anahtarı">
+<script src="./guncelle.js"></script>
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./simge-180.png"><link rel="icon" href="./simge-180.png">
+<link rel="stylesheet" href="./stil.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="tuval" aria-label="Oyun görüntüsü"></canvas><div id="vin"></div><div id="kor"></div><div id="yay" aria-hidden="true"></div><div id="delik" hidden></div>
+<div id="hud" hidden>
+  <div id="ust"><b id="kat"></b><div id="mis"></div></div><div id="env"></div>
+  <button id="bDur" aria-label="Duraklat"></button>
+  <div id="cubuk"><div id="topuz"></div></div>
+  <div class="cbk" id="cbk" hidden><i id="cbkI"></i></div>
+  <div id="bil" aria-live="polite"></div>
+  <div id="sag"><div id="eyl"></div><div id="kal"><button id="bHar" aria-label="Harita"></button><button id="bSis" aria-label="Şişe at" hidden><span></span></button><button id="bFen" aria-label="Fener"><i id="pil"></i></button></div></div>
+  <div id="har" hidden><div id="harS"></div><ul id="harN"></ul></div>
+  <div id="sif" hidden></div>
+</div>
+<div id="kar"></div><div id="lev"></div>
+<div id="menu" hidden><h1>Gece<br>Anahtarı</h1><p>On iki kat, kilitli misafirler, bir kapıcı.</p><div><button id="mDev" hidden></button><button id="mYen">Yeni oyun</button></div></div>
+<div id="kart" hidden></div>
+<div id="yuk"><h1>Gece Anahtarı</h1><i id="yuz"></i></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
