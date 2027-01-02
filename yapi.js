@@ -25,6 +25,24 @@ export async function hazirla(il){const[ej,eb,dj,at,rk,yy]=await Promise.all([ge
   // Yüzey takımları: ad → doku, renk
   const T={kag1:['kagit',0x9a5a4a],kag2:['kagit',0x5f7a68],kag3:['kagit',0x5c6c8c],od1:['kagit',0xa08a62],od2:['kagit',0x7c8a72],od3:['kagit',0x92707a],lam:['koyuahsap',0x9a8474],hali:['hali',0x74282a],hal2:['hali',0x3c5046],hal3:['hali',0x34405c],par:['koyuahsap',0xa08c78],tav:['tavan',0xa09684],siva:['siva',0x9c9282],beton:['beton',0xa8a49c],fay:['fayans',0x9fb0a6],cel:['celik',0x8c8a86]};
   for(const k in T){const[d,c]=T[k];MT[k]=bag(new THREE.MeshStandardMaterial({map:D[d][0],normalMap:D[d][1],color:c}),NM);DOK[k]=d==='kagit'?{b:DOK[d].b*.5}:DOK[d]}}
+// ---------- Kapıcı'nın feneri ----------
+// Duvar ve kapı ışığı keser: fenerin çevresine ışın atılır, en yakın engelin 1/uzaklığı dokuya yazılır (satır = ışık)
+const FN=1024,FD=new Float32Array(FN*2),FC=new Float32Array(FN*2),fanT=new THREE.DataTexture(FD,FN,2,THREE.RedFormat,THREE.FloatType),kanat=[];for(let i=0;i<FN;i++){const a=(i+.5)/FN*PI*2;FC[i*2]=Math.cos(a);FC[i*2+1]=Math.sin(a)}
+fanT.clone=()=>fanT;for(const a of["standard","physical"])THREE.ShaderLib[a].uniforms.fanus={value:fanT};
+{const C=THREE.ShaderChunk,A='getPointLightInfo( pointLight, geometryPosition, directLight );';C.lights_pars_begin+=`
+#if NUM_POINT_LIGHTS > 0
+uniform highp sampler2D fanus;
+float fanusGor(int s,vec3 l,vec3 g){vec2 v=(vec4(g-l,0.)*viewMatrix).xz;float u=fract(atan(v.y,v.x)/6.2831853)*${FN}.-.5,i=floor(u);int a=int(i);float k=mix(texelFetch(fanus,ivec2(a&${FN-1},s),0).r,texelFetch(fanus,ivec2((a+1)&${FN-1},s),0).r,u-i);return 1.-smoothstep(.998,1.004,length(v)*k);}
+#endif
+`;C.lights_fragment_begin=C.lights_fragment_begin.replace(A,A+'\n\t\tdirectLight.color *= fanusGor( UNROLLED_LOOP_INDEX, pointLight.position, geometryPosition );')}
+function kanatlar(x,z){kanat.length=0;for(const k of P.K){if(!k.h0||k.acik<.01||hyp(k.x-x,k.z-z)>11)continue;let[a,b]=k.h0,[c,d]=k.tg;if(k.tur==='asansor'){const o=k.acik/1.6*.86;a-=c*o;b-=d*o}else{const r=k.yon*k.acik,s=Math.sin(r),q=Math.cos(r);[c,d]=[c*q+d*s,d*q-c*s]}kanat.push(a,b,c*.91,d*.91)}}
+// (ox,oz) noktasından birim yönde engele uzaklık
+function engel(ox,oz,dx,dz,m){for(let i=0;i<kanat.length;i+=4){const c=kanat[i+2],d=kanat[i+3],q=dx*d-dz*c;if(Math.abs(q)<1e-7)continue;const X=kanat[i]-ox,Z=kanat[i+1]-oz,t=(X*d-Z*c)/q,s=(X*dz-Z*dx)/q;if(t>0&&t<m&&s>=0&&s<=1)m=t}
+  let x=Math.floor(ox),z=Math.floor(oz);const sx=dx>0?1:-1,sz=dz>0?1:-1,tx=1/Math.max(1e-9,Math.abs(dx)),tz=1/Math.max(1e-9,Math.abs(dz));let mx=(dx>0?x+1-ox:ox-x)*tx,mz=(dz>0?z+1-oz:oz-z)*tz;
+  for(let i=0;i<40;i++){let t,e,y;if(mx<mz){t=mx;e=P.EV[z*W+(sx>0?x+1:x)];y=oz+dz*t-z;x+=sx;mx+=tx}else{t=mz;e=P.EH[(sz>0?z+1:z)*W+x];y=ox+dx*t-x;z+=sz;mz+=tz}if(t>=m)return m;if(e<0||e>0&&(P.K[e-1].acik<.01||y<.045||y>.955))return t}return m}
+// Fener elde duvarın içine girmesin: gövdeden ele giden yolda engelin önünde kalır
+export function fanusYer(x,z,p){if(!P)return;kanatlar(x,z);const X=p.x-x,Z=p.z-z,d=hyp(X,Z);if(d<.01)return;const e=engel(x,z,X/d,Z/d,d+.14);if(e<d+.14){const q=Math.max(0,e-.14)/d;p.x=x+X*q;p.z=z+Z*q}}
+export function fanuslar(L){if(!P)return;let s=0;for(const l of L){if(!l.visible||s>1)continue;const{x,z}=l.position;kanatlar(x,z);for(let i=0;i<FN;i++)FD[s*FN+i]=1/Math.max(.02,engel(x,z,FC[i*2],FC[i*2+1],12));s++}if(s)fanT.needsUpdate=true}
 // ---------- Işık ----------
 // L: {x,y,z,g,k: kanal, b: bölge}
 export function isikAl(x,y,z,nx,ny,nz,o=[]){const tx=x+nx*.12,tz=z+nz*.12,b=P.bolge(tx,tz);o[0]=o[1]=o[2]=o[3]=o[4]=o[5]=0;const L=LB[b];if(!(b>0)||!L)return o;const bos=!nx&&!ny&&!nz;let ao=1;
